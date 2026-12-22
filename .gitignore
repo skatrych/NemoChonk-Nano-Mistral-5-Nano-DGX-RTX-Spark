@@ -1,0 +1,40 @@
+# Build artifacts
+build/
+*.o
+*.d
+*.so
+*.a
+*.cubin
+*.ptx
+
+# Python environment & caches
+.venv/
+__pycache__/
+*.py[cod]
+
+# Runtime state & logs
+run/
+logs/
+*.log
+*.pid
+*.sock
+
+# Model weights & sidecars
+*.safetensors
+*.bin
+*.gguf
+*.f32
+
+# Local launcher overrides
+.env
+scripts/local.sh
+
+# Internal handoff docs & scratch prompts
+handoff*.md
+docs/
+prompts/
+
+# OS / editor noise
+.DS_Store
+*.swp
+*~

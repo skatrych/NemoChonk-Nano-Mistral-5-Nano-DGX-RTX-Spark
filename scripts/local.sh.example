@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Copy to scripts/local.sh for persistent machine-local overrides (gitignored).
+# Precedence: exported environment > scripts/local.sh > .env > scripts/config.sh defaults.
+
+# Context & concurrency
+# MAX_SEQ_LEN=524288
+# MAX_SLOTS=8
+# NC_KV_POOL_PAGES=8192      # Shrink paged FP8 KV+Idx pool to 4x512k (11.60 GiB) instead of 16384 (23.20 GiB)
+
+# Quantization
+# GDP_QUANT=mxfp8            # bf16 | mxfp8 | mxfp4
+# TRUNK_QUANT=mxfp8          # bf16 | mxfp8 | mxfp4
+# LM_HEAD_QUANT=mxfp8        # bf16 | mxfp8
+# MTP_STEPS=3
+
+# Networking & frontend
+# HOST=0.0.0.0
+# PORT=8888
+# HTTP_WORKERS=4
+
+# Startup checks & banner
+# ENGINE_TIMEOUT=1800
+# HTTP_TIMEOUT=30
+# SMOKE_TEST=1
+# ANIM_FRAMES=50             # Set NO_ANIM=1 to skip animation, NO_COLOR=1 for plain output
