@@ -30,7 +30,7 @@ if ! model_dir_complete "${MODEL_DIR}"; then
   fi
   if ! model_dir_complete "${MODEL_DIR}"; then
     log "ERROR: model weights missing or incomplete at ${MODEL_DIR}"
-    log "  download first:  docker compose run --rm nemochonk download"
+    log "  download first:  ./docker/start.sh download"
     log "  or set AUTO_DOWNLOAD=1, or point MODEL_DIR at a complete checkpoint"
     exit 2
   fi
@@ -54,6 +54,12 @@ if [[ "${MTP_STEPS}" -gt 0 && "${SKIP_PCA}" != "1" ]]; then
   fi
   [[ -f "${PCA_SIDECAR}" ]] && ENGINE_ARGS+=(--pca-sidecar "${PCA_SIDECAR}")
 fi
+
+SHM_NAME="$("${PY_BIN}" -c 'import ctypes,sys
+l=ctypes.CDLL(sys.argv[1]); b=ctypes.create_string_buffer(128)
+l.nc_shm_ring_name_from_sock(sys.argv[2].encode(), b, 128); print(b.value.decode())' \
+  "${ROOT}/build/libnc_shm.so" "${SOCK_PATH}" 2>/dev/null || true)"
+[[ "${SHM_NAME}" == /nc_imgring_* ]] || SHM_NAME=""
 
 engine_pid=""
 http_pid=""
@@ -79,7 +85,9 @@ cleanup() {
     [[ -n "${p}" ]] && kill -KILL "${p}" 2>/dev/null || true
   done
   wait 2>/dev/null || true
-  rm -f "${SOCK_PATH}" /dev/shm/nc_imgring_* 2>/dev/null || true
+  rm -f "${SOCK_PATH}" 2>/dev/null || true
+  # exact ring name only: with --ipc=host this /dev/shm is the host's
+  if [[ -n "${SHM_NAME}" ]]; then rm -f "/dev/shm${SHM_NAME}" 2>/dev/null || true; fi
   exit "${rc}"
 }
 trap 'cleanup 143' TERM

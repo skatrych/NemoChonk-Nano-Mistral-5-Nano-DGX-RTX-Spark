@@ -1,11 +1,13 @@
 # syntax=docker/dockerfile:1
-# Docker wrapper for NemoChonk Nano. See DOCKER.md.
-# Base: nvidia/cuda 13.0.2 (ubuntu24.04), published for linux/amd64 and linux/arm64.
-ARG CUDA_TAG=13.0.2
+# NemoChonk Nano container. Build from repo root:
+#   docker build -f docker/Dockerfile --build-arg TARGET=spark -t nemochonk-nano:spark .
+# See docker/README.md.
+# nvidia/cuda 13.3.1 devel/runtime ubuntu24.04: published for linux/amd64 + linux/arm64.
+ARG CUDA_VERSION=13.3.1
 # apt versions follow the pinned CUDA base tag
 # hadolint global ignore=DL3008
 
-FROM nvidia/cuda:${CUDA_TAG}-devel-ubuntu24.04 AS build
+FROM nvidia/cuda:${CUDA_VERSION}-devel-ubuntu24.04 AS build
 # both | spark (sm_121a, DGX Spark GB10) | pro6000 (sm_120a, RTX PRO 6000)
 ARG TARGET=both
 ARG MAKE_JOBS=8
@@ -19,7 +21,7 @@ COPY src ./src
 # Only the serving binaries; the test suite is not built.
 RUN make -j"${MAKE_JOBS}" TARGET="${TARGET}" build/nemochonk_engine build/libnc_shm.so
 
-FROM nvidia/cuda:${CUDA_TAG}-runtime-ubuntu24.04
+FROM nvidia/cuda:${CUDA_VERSION}-runtime-ubuntu24.04
 ENV DEBIAN_FRONTEND=noninteractive \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
@@ -45,7 +47,6 @@ COPY --from=build /src/build/nemochonk_engine /src/build/libnc_shm.so ./build/
 COPY server ./server
 COPY scripts/config.sh scripts/download_model.sh scripts/build_pca_head.py ./scripts/
 COPY docker/entrypoint.sh /usr/local/bin/nemochonk-entrypoint
-VOLUME ["/models"]
 EXPOSE 8888
 ENTRYPOINT ["/usr/local/bin/nemochonk-entrypoint"]
 CMD ["serve"]

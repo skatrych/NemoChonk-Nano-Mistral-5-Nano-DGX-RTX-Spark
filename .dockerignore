@@ -21,5 +21,4 @@ handoff*.md
 .env
 scripts/local.sh
 start.bat
-docker-compose.yml
-DOCKER.md
+docker/README.md
