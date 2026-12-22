@@ -1,0 +1,60 @@
+# NemoChonk Nano. See DOCKER.md.
+#   docker compose build                    # TARGET=both (default)
+#   TARGET=spark docker compose build       # DGX Spark only (sm_121a)
+#   docker compose run --rm nemochonk download
+#   docker compose up -d
+services:
+  nemochonk:
+    build:
+      context: .
+      args:
+        TARGET: ${TARGET:-both}
+    image: nemochonk-nano:${TARGET:-both}
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 60s
+    # POSIX shm image ring: 4096 + 3 * 28,463,104 B = ~81.4 MiB (include/nc_shm_ring.h).
+    # Docker's 64 MiB default is too small.
+    shm_size: 256m
+    ulimits:
+      memlock: -1
+    ports:
+      - "${PORT:-8888}:${PORT:-8888}"
+    volumes:
+      # weights, HF cache and PCA sidecar live on the host, never in the image
+      - ${MODELS_DIR:-${HOME}/models/hf}:/models
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - PORT=${PORT:-8888}
+      - MODEL_DIR
+      - HF_REPO_ID
+      - HF_TOKEN
+      - AUTO_DOWNLOAD
+      - MODEL_NAME
+      - GDP_QUANT
+      - TRUNK_QUANT
+      - LM_HEAD_QUANT
+      - MAX_SEQ_LEN
+      - MAX_SLOTS
+      - HTTP_WORKERS
+      - MTP_STEPS
+      - SKIP_PCA
+      - ENGINE_TIMEOUT
+      - API_KEY
+      - ALLOW_LOW_RAM
+      - ALLOW_LOW_DISK
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS --max-time 2 http://127.0.0.1:$${PORT:-8888}/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30m

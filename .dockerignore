@@ -1,0 +1,25 @@
+# Keep the build context small: sources only, never weights or local state.
+.git
+.gitattributes
+.venv
+build
+run
+logs
+assets
+docs
+prompts
+handoff*.md
+**/__pycache__
+**/*.py[cod]
+*.safetensors
+*.bin
+*.gguf
+*.f32
+*.log
+*.pid
+*.sock
+.env
+scripts/local.sh
+start.bat
+docker-compose.yml
+DOCKER.md
